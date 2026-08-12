@@ -1,0 +1,62 @@
+[
+  {
+    "question": "what does the oil pump do",
+    "expected_answer_substring": "sucking the fuel from sump and pressuring"
+  },
+  {
+    "question": "what is the objective of the lubrication system experiment",
+    "expected_answer_substring": "working of different lubrication system components"
+  },
+  {
+    "question": "what does the oil filter do",
+    "expected_answer_substring": "remove containments from engine oil"
+  },
+  {
+    "question": "what is a by-pass valve in the lubrication system",
+    "expected_answer_substring": "if the oil filter gets dirty"
+  },
+  {
+    "question": "what does the thermostat valve do",
+    "expected_answer_substring": "controls the amount of water going in the radiator"
+  },
+  {
+    "question": "what is the purpose of the radiator cap",
+    "expected_answer_substring": "increase the boiling point of the coolant"
+  },
+  {
+    "question": "what are the two types of engine cooling systems",
+    "expected_answer_substring": "heat is transferred to the air present in the atmosphere"
+  },
+  {
+    "question": "what is the objective of experiment 1 on engine parts",
+    "expected_answer_substring": "identify and recognize the various components of a four-stroke petrol engine"
+  },
+  {
+    "question": "what are spurt holes",
+    "expected_answer_substring": "little holes in the crankshaft"
+  },
+  {
+    "question": "explain the mist lubrication system",
+    "expected_answer_substring": "used in small cars and motor bikes"
+  },
+  {
+    "question": "explain the wet sump lubrication system",
+    "expected_answer_substring": "oil is filtered in the sump of the engine and circulates"
+  },
+  {
+    "question": "what is the objective of the cooling system experiment",
+    "expected_answer_substring": "optimum temperature of an engine is maintained by cooling system"
+  },
+  {
+    "question": "what is a vertical flow radiator",
+    "expected_answer_substring": "inlet and outlet valves of the radiator are placed at the top and bottom"
+  },
+  {
+    "question": "what is a cross flow radiator",
+    "expected_answer_substring": "inlet and outlet valves are placed at right and left sides"
+  },
+  {
+    "question": "how does a water pump work in the cooling system",
+    "expected_answer_substring": "keep the coolant moving as long as the engine is running"
+  }
+]
