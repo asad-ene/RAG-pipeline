@@ -2,82 +2,82 @@
   "naive": {
     "strategy": "naive",
     "n_questions": 15,
-    "hit_rate_at_1": 0.467,
-    "hit_rate_at_k": 0.933,
+    "hit_rate_at_1": 0.4,
+    "hit_rate_at_k": 0.733,
     "k": 5,
     "details": [
       {
-        "question": "what does the oil pump do",
+        "question": "how does the oil pump work",
         "found_at_rank": null,
         "top_result_section": ""
       },
       {
-        "question": "what is the objective of the lubrication system experiment",
+        "question": "why do we study the lubrication system in this experiment",
         "found_at_rank": 1,
         "top_result_section": ""
       },
       {
-        "question": "what does the oil filter do",
-        "found_at_rank": 2,
-        "top_result_section": ""
-      },
-      {
-        "question": "what is a by-pass valve in the lubrication system",
-        "found_at_rank": 4,
-        "top_result_section": ""
-      },
-      {
-        "question": "what does the thermostat valve do",
-        "found_at_rank": 1,
-        "top_result_section": ""
-      },
-      {
-        "question": "what is the purpose of the radiator cap",
-        "found_at_rank": 1,
-        "top_result_section": ""
-      },
-      {
-        "question": "what are the two types of engine cooling systems",
-        "found_at_rank": 4,
-        "top_result_section": ""
-      },
-      {
-        "question": "what is the objective of experiment 1 on engine parts",
-        "found_at_rank": 1,
-        "top_result_section": ""
-      },
-      {
-        "question": "what are spurt holes",
-        "found_at_rank": 4,
-        "top_result_section": ""
-      },
-      {
-        "question": "explain the mist lubrication system",
+        "question": "what's the job of the oil filter",
         "found_at_rank": 3,
         "top_result_section": ""
       },
       {
-        "question": "explain the wet sump lubrication system",
-        "found_at_rank": 4,
+        "question": "when does the by-pass valve open",
+        "found_at_rank": null,
         "top_result_section": ""
       },
       {
-        "question": "what is the objective of the cooling system experiment",
-        "found_at_rank": 4,
-        "top_result_section": ""
-      },
-      {
-        "question": "what is a vertical flow radiator",
+        "question": "how is coolant flow regulated in the engine",
         "found_at_rank": 1,
         "top_result_section": ""
       },
       {
-        "question": "what is a cross flow radiator",
+        "question": "why does the radiator have a cap",
         "found_at_rank": 1,
         "top_result_section": ""
       },
       {
-        "question": "how does a water pump work in the cooling system",
+        "question": "how does an engine get cooled down",
+        "found_at_rank": 2,
+        "top_result_section": ""
+      },
+      {
+        "question": "what's the point of the first lab experiment",
+        "found_at_rank": null,
+        "top_result_section": ""
+      },
+      {
+        "question": "what are the small holes near the crankshaft for",
+        "found_at_rank": null,
+        "top_result_section": ""
+      },
+      {
+        "question": "how does a motorbike lubricate its engine with mist",
+        "found_at_rank": 2,
+        "top_result_section": ""
+      },
+      {
+        "question": "how does oil circulate back to the sump in a wet sump setup",
+        "found_at_rank": 4,
+        "top_result_section": ""
+      },
+      {
+        "question": "why do we need to study engine cooling",
+        "found_at_rank": 3,
+        "top_result_section": ""
+      },
+      {
+        "question": "where are the inlet and outlet on a vertical flow radiator",
+        "found_at_rank": 1,
+        "top_result_section": ""
+      },
+      {
+        "question": "how is a cross flow radiator laid out differently",
+        "found_at_rank": 1,
+        "top_result_section": ""
+      },
+      {
+        "question": "what keeps the coolant circulating while the engine runs",
         "found_at_rank": 1,
         "top_result_section": ""
       }
@@ -86,82 +86,82 @@
   "structural": {
     "strategy": "structural",
     "n_questions": 15,
-    "hit_rate_at_1": 0.6,
+    "hit_rate_at_1": 0.8,
     "hit_rate_at_k": 0.867,
     "k": 5,
     "details": [
       {
-        "question": "what does the oil pump do",
+        "question": "how does the oil pump work",
         "found_at_rank": 1,
         "top_result_section": "Experiment No. 2 - Oil Pump"
       },
       {
-        "question": "what is the objective of the lubrication system experiment",
+        "question": "why do we study the lubrication system in this experiment",
         "found_at_rank": 1,
         "top_result_section": "Experiment No. 2 - Objective"
       },
       {
-        "question": "what does the oil filter do",
+        "question": "what's the job of the oil filter",
         "found_at_rank": 1,
         "top_result_section": "Experiment No. 2 - Oil Filter"
       },
       {
-        "question": "what is a by-pass valve in the lubrication system",
+        "question": "when does the by-pass valve open",
         "found_at_rank": 1,
         "top_result_section": "Experiment No. 2 - By-Pass Valve"
       },
       {
-        "question": "what does the thermostat valve do",
-        "found_at_rank": 2,
-        "top_result_section": "Experiment No. 3 - Pump Valve"
+        "question": "how is coolant flow regulated in the engine",
+        "found_at_rank": 1,
+        "top_result_section": "Experiment No. 3 - Thermostat Valve"
       },
       {
-        "question": "what is the purpose of the radiator cap",
+        "question": "why does the radiator have a cap",
         "found_at_rank": 1,
         "top_result_section": "Experiment No. 3 - Radiator Cap"
       },
       {
-        "question": "what are the two types of engine cooling systems",
+        "question": "how does an engine get cooled down",
         "found_at_rank": null,
         "top_result_section": "Experiment No. 3"
       },
       {
-        "question": "what is the objective of experiment 1 on engine parts",
-        "found_at_rank": 1,
-        "top_result_section": "Experiment No. 1 - Objective:"
+        "question": "what's the point of the first lab experiment",
+        "found_at_rank": null,
+        "top_result_section": "Experiment No. 12 - Experimental Procedure"
       },
       {
-        "question": "what are spurt holes",
+        "question": "what are the small holes near the crankshaft for",
         "found_at_rank": 1,
         "top_result_section": "Experiment No. 2 - Spurt Holes"
       },
       {
-        "question": "explain the mist lubrication system",
-        "found_at_rank": 4,
-        "top_result_section": "Experiment No. 2 - Engine Lubrication Systems"
+        "question": "how does a motorbike lubricate its engine with mist",
+        "found_at_rank": 1,
+        "top_result_section": "Experiment No. 2 - Mist Lubrication System"
       },
       {
-        "question": "explain the wet sump lubrication system",
-        "found_at_rank": null,
-        "top_result_section": "Experiment No. 2 - Engine Lubrication Systems"
+        "question": "how does oil circulate back to the sump in a wet sump setup",
+        "found_at_rank": 1,
+        "top_result_section": "Experiment No. 2 - Wet Sump Lubrication System"
       },
       {
-        "question": "what is the objective of the cooling system experiment",
+        "question": "why do we need to study engine cooling",
         "found_at_rank": 2,
         "top_result_section": "Experiment No. 3"
       },
       {
-        "question": "what is a vertical flow radiator",
+        "question": "where are the inlet and outlet on a vertical flow radiator",
         "found_at_rank": 1,
         "top_result_section": "Experiment No. 3 - Vertical Flow Radiator"
       },
       {
-        "question": "what is a cross flow radiator",
-        "found_at_rank": 4,
-        "top_result_section": "Experiment No. 3 - Working Principle"
+        "question": "how is a cross flow radiator laid out differently",
+        "found_at_rank": 1,
+        "top_result_section": "Experiment No. 3 - Cross Flow Radiator"
       },
       {
-        "question": "how does a water pump work in the cooling system",
+        "question": "what keeps the coolant circulating while the engine runs",
         "found_at_rank": 1,
         "top_result_section": "Experiment No. 3 - Water Pump"
       }

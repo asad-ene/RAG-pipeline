@@ -1,0 +1,84 @@
+{
+  "strategy": "structural_hybrid",
+  "n_questions": 15,
+  "hit_rate_at_1": 0.533,
+  "hit_rate_at_k": 0.867,
+  "k": 5,
+  "details": [
+    {
+      "question": "how does the oil pump work",
+      "found_at_rank": 1,
+      "top_result_section": "Experiment No. 2 - Oil Pump"
+    },
+    {
+      "question": "why do we study the lubrication system in this experiment",
+      "found_at_rank": 4,
+      "top_result_section": "Experiment No. 2 - Purpose of Lubrication"
+    },
+    {
+      "question": "what's the job of the oil filter",
+      "found_at_rank": 4,
+      "top_result_section": "Experiment No. 2 - Oil Gallery"
+    },
+    {
+      "question": "when does the by-pass valve open",
+      "found_at_rank": 1,
+      "top_result_section": "Experiment No. 2 - By-Pass Valve"
+    },
+    {
+      "question": "how is coolant flow regulated in the engine",
+      "found_at_rank": 1,
+      "top_result_section": "Experiment No. 3 - Thermostat Valve"
+    },
+    {
+      "question": "why does the radiator have a cap",
+      "found_at_rank": 1,
+      "top_result_section": "Experiment No. 3 - Radiator Cap"
+    },
+    {
+      "question": "how does an engine get cooled down",
+      "found_at_rank": null,
+      "top_result_section": "Experiment No. 3"
+    },
+    {
+      "question": "what's the point of the first lab experiment",
+      "found_at_rank": null,
+      "top_result_section": "Experiment No. 2 - Lab Tasks:"
+    },
+    {
+      "question": "what are the small holes near the crankshaft for",
+      "found_at_rank": 1,
+      "top_result_section": "Experiment No. 2 - Spurt Holes"
+    },
+    {
+      "question": "how does a motorbike lubricate its engine with mist",
+      "found_at_rank": 5,
+      "top_result_section": "Experiment No. 2 - Engine Lubrication Systems"
+    },
+    {
+      "question": "how does oil circulate back to the sump in a wet sump setup",
+      "found_at_rank": 1,
+      "top_result_section": "Experiment No. 2 - Wet Sump Lubrication System"
+    },
+    {
+      "question": "why do we need to study engine cooling",
+      "found_at_rank": 5,
+      "top_result_section": "Experiment No. 2 - Oil Cooling System"
+    },
+    {
+      "question": "where are the inlet and outlet on a vertical flow radiator",
+      "found_at_rank": 1,
+      "top_result_section": "Experiment No. 3 - Vertical Flow Radiator"
+    },
+    {
+      "question": "how is a cross flow radiator laid out differently",
+      "found_at_rank": 1,
+      "top_result_section": "Experiment No. 3 - Cross Flow Radiator"
+    },
+    {
+      "question": "what keeps the coolant circulating while the engine runs",
+      "found_at_rank": 3,
+      "top_result_section": "Experiment No. 3"
+    }
+  ]
+}

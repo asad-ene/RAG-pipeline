@@ -21,6 +21,17 @@ not here.
 Normalizing vectors + using inner product (IP) instead of raw L2
 distance makes the similarity score equivalent to cosine similarity,
 which is the standard choice for sentence embeddings.
+
+Contextual embedding: we embed "section_title: chunk_text" instead of
+raw chunk_text alone. This directly targets a failure mode Phase 3's
+eval surfaced — short, generic chunks (e.g. a one-line list preamble
+like "The main lubrication systems are: 1. Mist... 2. Wet sump...")
+embed ambiguously on their own, so they were outranking the actual
+detailed answer chunk for broader questions. Prepending the section
+title gives the embedding model more to anchor the meaning on. The
+original chunk_text (without the prepended title) is still what gets
+stored and shown/passed to the LLM later — only the embedding INPUT
+changes, not the chunk content itself.
 """
 from sentence_transformers import SentenceTransformer
 import faiss
@@ -28,6 +39,13 @@ import json
 from common import load_chunks
 
 MODEL_NAME = "sentence-transformers/all-MiniLM-L6-v2"
+
+
+def _contextual_text(chunk) -> str:
+    """What actually gets embedded — title-prefixed, not just raw chunk_text."""
+    if chunk.section_title:
+        return f"{chunk.section_title}: {chunk.chunk_text}"
+    return chunk.chunk_text
 
 
 def build_index(chunks_path: str, index_out: str, metadata_out: str,
@@ -38,7 +56,7 @@ def build_index(chunks_path: str, index_out: str, metadata_out: str,
     print(f"Loading embedding model: {model_name} (downloads once, then cached locally)")
     model = SentenceTransformer(model_name)
 
-    texts = [c.chunk_text for c in chunks]
+    texts = [_contextual_text(c) for c in chunks]
     embeddings = model.encode(texts, show_progress_bar=True, convert_to_numpy=True)
 
     faiss.normalize_L2(embeddings)  # so inner product == cosine similarity
