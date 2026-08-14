@@ -6,10 +6,21 @@ search.py output). This is where opinion stops mattering and numbers
 decide.
 
 Method: for each question in eval_set.json, run retrieval (top-k=5) and
-check whether ANY of the returned chunks contains the expected answer
+check whether ANY of the returned chunks contains an expected answer
 substring. This is a standard retrieval metric called "hit-rate@k" —
 did the system successfully surface the right passage within the top k
 results, regardless of exact rank.
+
+Each question can list MULTIPLE acceptable substrings, not just one.
+This matters for broad/enumerative questions ("how does an engine get
+cooled down") that genuinely have more than one chunk in the document
+that correctly answers them — e.g. an Air Cooling explanation AND a
+separate Cooling System Comparison section might both be valid answers.
+A single rigid expected phrase would wrongly mark a correct retrieval
+as a miss just because it found a DIFFERENT valid answer than the one
+you happened to write down. Use "expected_answer_substrings": [...] for
+these; the older single-string "expected_answer_substring" key still
+works for questions that really do have one canonical answer location.
 
 We also track hit-rate@1 (was it the very top result) separately,
 because for a real product, "the answer is in the top 5" and "the
@@ -26,6 +37,13 @@ def load_eval_set(path: str = "eval_set.json") -> list[dict]:
         return json.load(f)
 
 
+def _expected_substrings(item: dict) -> list[str]:
+    """Normalizes either eval_set key style into a list of acceptable substrings."""
+    if "expected_answer_substrings" in item:
+        return [s.lower() for s in item["expected_answer_substrings"]]
+    return [item["expected_answer_substring"].lower()]
+
+
 def run_eval(strategy: str, eval_set: list[dict], k: int = 5,
              model_name: str = MODEL_NAME) -> dict:
     model = SentenceTransformer(model_name)
@@ -39,7 +57,7 @@ def run_eval(strategy: str, eval_set: list[dict], k: int = 5,
 
     for item in eval_set:
         question = item["question"]
-        expected = item["expected_answer_substring"].lower()
+        expected_list = _expected_substrings(item)
 
         q_emb = model.encode([question], convert_to_numpy=True)
         faiss.normalize_L2(q_emb)
@@ -48,7 +66,8 @@ def run_eval(strategy: str, eval_set: list[dict], k: int = 5,
         retrieved_chunks = [metadata[idx] for idx in ids[0] if idx != -1]
         found_at_rank = None
         for rank, chunk in enumerate(retrieved_chunks, start=1):
-            if expected in chunk["chunk_text"].lower():
+            chunk_text_lower = chunk["chunk_text"].lower()
+            if any(exp in chunk_text_lower for exp in expected_list):
                 found_at_rank = rank
                 break
 

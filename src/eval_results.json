@@ -2,8 +2,8 @@
   "naive": {
     "strategy": "naive",
     "n_questions": 15,
-    "hit_rate_at_1": 0.4,
-    "hit_rate_at_k": 0.733,
+    "hit_rate_at_1": 0.467,
+    "hit_rate_at_k": 0.8,
     "k": 5,
     "details": [
       {
@@ -42,8 +42,8 @@
         "top_result_section": ""
       },
       {
-        "question": "what's the point of the first lab experiment",
-        "found_at_rank": null,
+        "question": "what parts of a petrol engine should I be able to identify after this lab",
+        "found_at_rank": 1,
         "top_result_section": ""
       },
       {
@@ -87,7 +87,7 @@
     "strategy": "structural",
     "n_questions": 15,
     "hit_rate_at_1": 0.8,
-    "hit_rate_at_k": 0.867,
+    "hit_rate_at_k": 1.0,
     "k": 5,
     "details": [
       {
@@ -122,13 +122,13 @@
       },
       {
         "question": "how does an engine get cooled down",
-        "found_at_rank": null,
+        "found_at_rank": 4,
         "top_result_section": "Experiment No. 3"
       },
       {
-        "question": "what's the point of the first lab experiment",
-        "found_at_rank": null,
-        "top_result_section": "Experiment No. 12 - Experimental Procedure"
+        "question": "what parts of a petrol engine should I be able to identify after this lab",
+        "found_at_rank": 2,
+        "top_result_section": "Experiment No. 1"
       },
       {
         "question": "what are the small holes near the crankshaft for",

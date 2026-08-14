@@ -4,7 +4,7 @@ Phase 4b eval: measures hit-rate for reranked retrieval (vector search
 eval_retrieval.py and eval_hybrid.py — directly comparable to both.
 """
 from rerank import Reranker
-from eval_retrieval import load_eval_set, print_summary
+from eval_retrieval import load_eval_set, print_summary, _expected_substrings
 import json
 
 
@@ -17,12 +17,13 @@ def run_eval_rerank(strategy: str, eval_set: list[dict], k: int = 5, candidate_n
 
     for item in eval_set:
         question = item["question"]
-        expected = item["expected_answer_substring"].lower()
+        expected_list = _expected_substrings(item)
 
         retrieved = reranker.search(question, candidate_n=candidate_n, final_k=k)
         found_at_rank = None
         for rank, (score, chunk) in enumerate(retrieved, start=1):
-            if expected in chunk["chunk_text"].lower():
+            chunk_text_lower = chunk["chunk_text"].lower()
+            if any(exp in chunk_text_lower for exp in expected_list):
                 found_at_rank = rank
                 break
 

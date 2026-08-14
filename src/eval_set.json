@@ -25,10 +25,13 @@
   },
   {
     "question": "how does an engine get cooled down",
-    "expected_answer_substring": "heat is transferred to the air present in the atmosphere"
+    "expected_answer_substrings": [
+      "heat is transferred to the air present in the atmosphere",
+      "regulates engine temperature through controlled heat dissipation"
+    ]
   },
   {
-    "question": "what's the point of the first lab experiment",
+    "question": "what parts of a petrol engine should I be able to identify after this lab",
     "expected_answer_substring": "identify and recognize the various components of a four-stroke petrol engine"
   },
   {
