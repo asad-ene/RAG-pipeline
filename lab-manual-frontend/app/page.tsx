@@ -1,29 +1,159 @@
 "use client";
 
 import { useState, useRef, useEffect } from "react";
+import { Conversation, Sidebar, ChatHeader, MessageList, ChatInput } from "./components/ChatUI";
 
-type Source = { page: number; section: string };
-type ChatMessage = {
-  role: "user" | "assistant";
-  content: string;
-  sources?: Source[];
-};
+const STORAGE_KEY = "lab-manual-conversations";
+
+function newConversation(): Conversation {
+  return { id: crypto.randomUUID(), title: "New chat", messages: [] };
+}
 
 export default function Home() {
-  const [messages, setMessages] = useState<ChatMessage[]>([]);
+  const [conversations, setConversations] = useState<Conversation[]>([]);
+  const [activeId, setActiveId] = useState<string | null>(null);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
+  const [uploading, setUploading] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const bottomRef = useRef<HTMLDivElement>(null);
+
+  // Load saved conversations on mount. Client-side only (useEffect, not
+  // the useState initializer) because localStorage doesn't exist during
+  // Next.js's server-side render pass.
+  useEffect(() => {
+    const stored = window.localStorage.getItem(STORAGE_KEY);
+    if (stored) {
+      try {
+        const parsed: Conversation[] = JSON.parse(stored);
+        if (parsed.length > 0) {
+          setConversations(parsed);
+          setActiveId(parsed[0].id);
+          return;
+        }
+      } catch {
+        // corrupted storage - fall through to a fresh conversation
+      }
+    }
+    const first = newConversation();
+    setConversations([first]);
+    setActiveId(first.id);
+  }, []);
+
+  useEffect(() => {
+    if (conversations.length > 0) {
+      window.localStorage.setItem(STORAGE_KEY, JSON.stringify(conversations));
+    }
+  }, [conversations]);
+
+  const active = conversations.find((c) => c.id === activeId) ?? null;
 
   useEffect(() => {
     bottomRef.current?.scrollIntoView({ behavior: "smooth" });
-  }, [messages, loading]);
+  }, [active?.messages, loading]);
+
+  function startNewChat() {
+    const conv = newConversation();
+    setConversations((prev) => [conv, ...prev]);
+    setActiveId(conv.id);
+    setInput("");
+    setSidebarOpen(false);
+  }
+
+  function selectChat(id: string) {
+    setActiveId(id);
+    setSidebarOpen(false);
+  }
+
+  function deleteChat(id: string, e: React.MouseEvent) {
+    e.stopPropagation();
+    setConversations((prev) => {
+      const next = prev.filter((c) => c.id !== id);
+      if (id === activeId) {
+        if (next.length > 0) {
+          setActiveId(next[0].id);
+        } else {
+          const fresh = newConversation();
+          setActiveId(fresh.id);
+          return [fresh];
+        }
+      }
+      return next;
+    });
+  }
+
+  async function handleUpload(file: File) {
+    setUploading(true);
+    try {
+      const form = new FormData();
+      form.append("file", file);
+
+      const res = await fetch("/api/upload", { method: "POST", body: form });
+      const data = await res.json();
+
+      if (!res.ok) {
+        throw new Error(data.error || `Upload failed (${res.status})`);
+      }
+
+      // New conversation scoped to this document — keeps uploads
+      // isolated per chat, matching how the backend keeps sessions
+      // private and queried alone.
+      const conv: Conversation = {
+        id: crypto.randomUUID(),
+        title: file.name,
+        messages: [
+          {
+            role: "assistant",
+            content: `Loaded "${data.filename}" (${data.chunk_count} chunks). Ask me anything about it.`,
+          },
+        ],
+        sessionId: data.session_id,
+        sessionFilename: data.filename,
+      };
+      setConversations((prev) => [conv, ...prev]);
+      setActiveId(conv.id);
+      setSidebarOpen(false);
+    } catch (err) {
+      const conv = newConversation();
+      conv.messages.push({
+        role: "assistant",
+        content:
+          err instanceof Error
+            ? `Couldn't upload that file: ${err.message}`
+            : "Couldn't upload that file.",
+      });
+      setConversations((prev) => [conv, ...prev]);
+      setActiveId(conv.id);
+    } finally {
+      setUploading(false);
+    }
+  }
+
+  function clearSession() {
+    if (!activeId) return;
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === activeId ? { ...c, sessionId: undefined, sessionFilename: undefined } : c
+      )
+    );
+  }
 
   async function sendMessage() {
     const query = input.trim();
-    if (!query || loading) return;
+    if (!query || loading || !activeId) return;
 
-    setMessages((prev) => [...prev, { role: "user", content: query }]);
+    const currentId = activeId;
+    setConversations((prev) =>
+      prev.map((c) =>
+        c.id === currentId
+          ? {
+              ...c,
+              messages: [...c.messages, { role: "user" as const, content: query }],
+              title: c.title === "New chat" ? query.slice(0, 40) : c.title,
+            }
+          : c
+      )
+    );
     setInput("");
     setLoading(true);
 
@@ -31,90 +161,76 @@ export default function Home() {
       const res = await fetch("/api/chat", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ query }),
+        body: JSON.stringify({ query, session_id: active?.sessionId }),
       });
 
       if (!res.ok) throw new Error(`Backend returned ${res.status}`);
       const data = await res.json();
 
-      setMessages((prev) => [
-        ...prev,
-        { role: "assistant", content: data.answer, sources: data.sources },
-      ]);
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === currentId
+            ? {
+                ...c,
+                messages: [
+                  ...c.messages,
+                  { role: "assistant" as const, content: data.answer, sources: data.sources },
+                ],
+              }
+            : c
+        )
+      );
     } catch (err) {
-      setMessages((prev) => [
-        ...prev,
-        {
-          role: "assistant",
-          content:
-            "Couldn't reach the backend. Make sure your Python API server is running and NEXT_PUBLIC/API route is wired up.",
-        },
-      ]);
+      setConversations((prev) =>
+        prev.map((c) =>
+          c.id === currentId
+            ? {
+                ...c,
+                messages: [
+                  ...c.messages,
+                  {
+                    role: "assistant" as const,
+                    content:
+                      "Couldn't reach the backend. Make sure your Python API server is running and NEXT_PUBLIC/API route is wired up.",
+                  },
+                ],
+              }
+            : c
+        )
+      );
     } finally {
       setLoading(false);
     }
   }
 
-  function handleKeyDown(e: React.KeyboardEvent<HTMLInputElement>) {
-    if (e.key === "Enter") sendMessage();
-  }
-
   return (
-    <div className="app">
-      <div className="header">
-        <svg
-          className="logo-mark"
-          viewBox="0 0 24 24"
-          fill="none"
-          xmlns="http://www.w3.org/2000/svg"
-        >
-          {/* Gauge dial with a redline needle — nods to the engine
-              instrumentation this assistant is built on top of. */}
-          <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.25" strokeWidth="1.5" />
-          <path d="M12 12 L17 7.5" strokeWidth="2" strokeLinecap="round" />
-          <circle cx="12" cy="12" r="1.6" fill="var(--accent)" stroke="none" />
-        </svg>
-        <span className="header-title">
-          Lab Manual <span className="dim">Assistant</span>
-        </span>
-      </div>
+    <div className="app-shell">
+      <Sidebar
+        conversations={conversations}
+        activeId={activeId}
+        open={sidebarOpen}
+        onSelect={selectChat}
+        onNew={startNewChat}
+        onDelete={deleteChat}
+        onCloseBackdrop={() => setSidebarOpen(false)}
+        onFileSelected={handleUpload}
+        uploading={uploading}
+      />
 
-      <div className="messages">
-        {messages.length === 0 && (
-          <div className="empty-state">
-            Ask a question about the lab manual to get started.
-          </div>
-        )}
-
-        {messages.map((m, i) => (
-          <div key={i} className={`message ${m.role}`}>
-            <div className="bubble">{m.content}</div>
-            {m.sources && m.sources.length > 0 && (
-              <div className="sources">
-                Sources:{" "}
-                {m.sources
-                  .map((s) => `p.${s.page} ${s.section || ""}`.trim())
-                  .join(" · ")}
-              </div>
-            )}
-          </div>
-        ))}
-
-        {loading && <div className="typing">Thinking…</div>}
-        <div ref={bottomRef} />
-      </div>
-
-      <div className="input-row">
-        <input
-          value={input}
-          onChange={(e) => setInput(e.target.value)}
-          onKeyDown={handleKeyDown}
-          placeholder="Ask about the lubrication system, cooling system..."
-          disabled={loading}
+      <div className="app">
+        <ChatHeader
+          onToggleSidebar={() => setSidebarOpen((v) => !v)}
+          sessionFilename={active?.sessionFilename}
+          onClearSession={clearSession}
         />
-        <button onClick={sendMessage} disabled={loading || !input.trim()}>
-          Send
-        </button>
+        <MessageList conversation={active} loading={loading} bottomRef={bottomRef} />
+        <ChatInput
+          input={input}
+          setInput={setInput}
+          loading={loading}
+          disabled={!active}
+          onSend={sendMessage}
+        />
       </div>
     </div>
   );

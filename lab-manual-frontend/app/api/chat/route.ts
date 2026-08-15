@@ -7,7 +7,7 @@ import { NextRequest, NextResponse } from "next/server";
 const BACKEND_URL = process.env.BACKEND_URL || "http://localhost:8000/chat";
 
 export async function POST(req: NextRequest) {
-  const { query } = await req.json();
+  const { query, session_id } = await req.json();
 
   if (!query || typeof query !== "string") {
     return NextResponse.json({ error: "Missing query" }, { status: 400 });
@@ -17,7 +17,7 @@ export async function POST(req: NextRequest) {
     const res = await fetch(BACKEND_URL, {
       method: "POST",
       headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query }),
+      body: JSON.stringify({ query, session_id }),
     });
 
     if (!res.ok) {

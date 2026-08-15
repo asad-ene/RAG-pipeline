@@ -16,14 +16,19 @@ can accidentally look similar enough. A cross-encoder judges relevance
 directly, so it's much better at telling "vaguely related" apart from
 "actually answers this."
 
-Model choice: cross-encoder/ms-marco-MiniLM-L-6-v2 — small, free,
-the standard default reranker, trained specifically for passage
-relevance ranking (not general sentence similarity like the embedding
-model is).
+Refactored for session uploads: model loading and index loading are
+now separable. The disk-based constructor (__init__) still works
+exactly as before — nothing about the existing manual pipeline
+changes. The new from_chunks() classmethod lets api.py build an
+in-memory reranker for an uploaded document, REUSING the already-
+loaded embed_model/cross_encoder from the main reranker instead of
+loading fresh 80MB+ models per upload, which would be slow and
+wasteful.
 """
 from sentence_transformers import SentenceTransformer, CrossEncoder
 import faiss
 import json
+import numpy as np
 from embed_index import MODEL_NAME
 
 RERANKER_MODEL = "cross-encoder/ms-marco-MiniLM-L-6-v2"
@@ -37,6 +42,32 @@ class Reranker:
         with open(f"metadata_{strategy}.json") as f:
             self.metadata = json.load(f)
         self.cross_encoder = CrossEncoder(reranker_model_name)
+
+    @classmethod
+    def from_chunks(cls, chunks: list[dict], embed_model: SentenceTransformer,
+                     cross_encoder: CrossEncoder) -> "Reranker":
+        """
+        Builds a Reranker over an in-memory chunk list (e.g. a freshly
+        uploaded document) instead of reading index_*.faiss/metadata_*.json
+        from disk. Reuses already-loaded models — call this with the
+        SAME embed_model/cross_encoder instances the main Reranker
+        already loaded at server startup, not fresh ones.
+        """
+        self = cls.__new__(cls)  # bypass __init__, we're wiring this manually
+        self.embed_model = embed_model
+        self.cross_encoder = cross_encoder
+        self.metadata = chunks
+
+        texts = [
+            f"{c['section_title']}: {c['chunk_text']}" if c.get("section_title") else c["chunk_text"]
+            for c in chunks
+        ]
+        embeddings = embed_model.encode(texts, convert_to_numpy=True)
+        faiss.normalize_L2(embeddings)
+        index = faiss.IndexFlatIP(embeddings.shape[1])
+        index.add(embeddings)
+        self.index = index
+        return self
 
     def search(self, query: str, candidate_n: int = 10, final_k: int = 5):
         # Stage 1: cheap vector search for a wider candidate pool

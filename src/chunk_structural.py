@@ -40,8 +40,10 @@ import tokens
 NUMBERED_HEADER_PATTERN = re.compile(r"^\s*(\d+(\.\d+)*)\s+([A-Z][A-Za-z0-9 ,/\-]{3,60})\s*$")
 EXPERIMENT_HEADER_PATTERN = re.compile(r"^\s*Experiment\s*No\.?\s*\d+", re.IGNORECASE)
 LABELED_SUBSECTION_PATTERN = re.compile(
-    r"^\s*(Objective|Apparatus|Theory|Background|Procedure|Method|Observations?|"
-    r"Precautions?|Results?|Conclusion|Discussion|Assignment|Viva\s*Questions?)\s*:?\s*$",
+    r"^\s*(Objective|Aim|Apparatus|Equipment|Materials(\s*Required)?|Requirements?|"
+    r"Theory|Background|Procedure|Method|Observations?|"
+    r"Precautions?|Safety(\s*Precautions?)?|Results?|Conclusion|Discussion|Summary|"
+    r"Analysis|Assignment|Viva\s*Questions?)\s*:?\s*$",
     re.IGNORECASE,
 )
 
@@ -115,6 +117,19 @@ def _split_into_sections(pages: list[dict]):
     major_title = ""
     current = {"title": "", "page_number": 1, "lines": [], "tables": []}
 
+    # Gate for the informal-header heuristic: only trust it once the
+    # document has proven it actually HAS real structure (a numbered,
+    # experiment, or labeled header). Added for arbitrary uploaded
+    # documents — without this gate, a document with no real headers
+    # at all (e.g. a scanned form, a dense prose report) could get
+    # fragmented by informal-header false positives on things like
+    # part numbers, brand names, or ALL-CAPS warnings, none of which
+    # this heuristic was ever verified against. Once real structure
+    # is confirmed, informal headers are much more likely to be
+    # genuine (they're filling in the gaps between confirmed sections)
+    # rather than noise.
+    seen_real_header = False
+
     def flush():
         if current["lines"] or current["tables"]:
             sections.append(current)
@@ -126,10 +141,17 @@ def _split_into_sections(pages: list[dict]):
                 stripped = line.strip()
                 if NUMBERED_HEADER_PATTERN.match(stripped) or EXPERIMENT_HEADER_PATTERN.match(stripped):
                     flush()
+                    seen_real_header = True
                     major_title = stripped
                     current = {"title": major_title, "page_number": page["page_number"],
                                "lines": [], "tables": []}
-                elif LABELED_SUBSECTION_PATTERN.match(stripped) or _looks_like_informal_header(stripped):
+                elif LABELED_SUBSECTION_PATTERN.match(stripped):
+                    flush()
+                    seen_real_header = True
+                    combined = f"{major_title} - {stripped}" if major_title else stripped
+                    current = {"title": combined, "page_number": page["page_number"],
+                               "lines": [], "tables": []}
+                elif seen_real_header and _looks_like_informal_header(stripped):
                     flush()
                     combined = f"{major_title} - {stripped}" if major_title else stripped
                     current = {"title": combined, "page_number": page["page_number"],
